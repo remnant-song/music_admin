@@ -1,6 +1,19 @@
-import { createApp } from 'vue'
+import Vue from 'vue'
 import App from './App.vue'
 import router from './router'
 import store from './store'
+import "./assets/reset.css";
 
-createApp(App).use(store).use(router).mount('#app')
+import Element from "element-ui";
+import "element-ui/lib/theme-chalk/index.css";
+Vue.use(Element);
+
+import Fragment from "vue-fragment";
+Vue.use(Fragment.Plugin); //解决导航栏折叠时文字不折叠的问题
+Vue.config.productionTip = false
+
+new Vue({
+  router,
+  store,
+  render: h => h(App)
+}).$mount('#app')
