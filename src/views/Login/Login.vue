@@ -72,6 +72,34 @@ export default {
           return false;
         }
       });
+
+    //     handleLogin(loginFormRef) {
+    // this.$refs[loginFormRef].validate((valid) => {
+    //   if (valid) {
+    //     // 模拟校验用户名和密码
+    //     if (
+    //       this.loginForm.username === "admin" &&
+    //       this.loginForm.password === "123456"
+    //     ) {
+    //       // 模拟登录成功，写入token或标识
+    //       localStorage.setItem("token", "mock-token");
+    //       localStorage.setItem(
+    //         "userInfo",
+    //         JSON.stringify({ username: "admin", role: 0 })
+    //       );
+    //       this.$message.success("登录成功");
+    //       this.$router.push({ path: "/" });
+    //     } else {
+    //       this.$message.error("用户名或密码错误");
+    //     }
+    //   } else {
+    //     this.$notify.error({
+    //       title: "错误",
+    //       message: "请输入正确的用户名密码",
+    //     });
+    //   }
+    // });
+  
     },
     // 注册
     toRegister() {

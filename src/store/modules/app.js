@@ -2,9 +2,25 @@
 import { Message } from "element-ui";
 
 const state = {
+    logList: [], // 日志信息
+    monitorData: {}, //  监控数据
+
+    singerMusicMessage: [], //获取歌手歌曲数据（展示在歌手登录的首页）
 
 };
 const mutations = {
+    // 日志信息
+  SET_LOG_LIST(state, payload) {
+    state.logList = payload;
+  },
+  // 监控数据
+  SET_MONITOR_DATA(state, payload) {
+    state.monitorData = payload;
+  },
+   // 获取歌手歌曲数据（展示在歌手登录的首页）
+  SET_SINGER_MUSIC_MESSAGE(state, payload) {
+    state.singerMusicMessage = payload;
+  },
 
 };
 const actions = {
@@ -34,6 +50,7 @@ const actions = {
       });
     });
   },
+
    login({ _ }, loginInfo) {
     return new Promise((resolve, reject) => {
       toLogin(loginInfo).then((res) => {
@@ -61,6 +78,19 @@ const actions = {
           reject();
         }
       });
+    });
+  },
+   // 获取日志信息以及网站数据
+  getLogInfo({ commit }, pn, size) {
+    getLogInfo(pn, size).then((res) => {
+      commit("SET_LOG_LIST", res.data.logs);
+      commit("SET_MONITOR_DATA", res.data);
+    });
+  },
+    // 获取歌手歌曲数据（展示在歌手登录的首页）
+  getSingerMusic({ commit }) {
+    getSingerMusic().then((res) => {
+      commit("SET_SINGER_MUSIC_MESSAGE", res.data.musicList);
     });
   },
 
