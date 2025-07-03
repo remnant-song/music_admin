@@ -1,6 +1,6 @@
 
 import { Message } from "element-ui";
-import { toRegister,toLogin } from "@/api/app";  // 根据你的文件路径修改
+import { toRegister,toLogin,getLogInfo,getSingerMusic } from "@/api/app";  // 根据文件路径修改
 
 
 const state = {
