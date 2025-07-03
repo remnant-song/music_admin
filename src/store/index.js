@@ -13,6 +13,9 @@ const modules = modulesFiles.keys().reduce((modules, modulePath) => {
   return modules;
 }, {});
 
+console.log("store 中 modules 注册结果：", modules);
+
+
 //vue.store统一配置modules
 const store = new Vuex.Store({
   modules,

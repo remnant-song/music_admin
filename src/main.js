@@ -12,6 +12,8 @@ import Fragment from "vue-fragment";
 Vue.use(Fragment.Plugin); //解决导航栏折叠时文字不折叠的问题
 Vue.config.productionTip = false
 
+console.log("store =>", store);
+
 new Vue({
   router,
   store,

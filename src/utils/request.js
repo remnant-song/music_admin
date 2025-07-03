@@ -1,4 +1,4 @@
-// 对axios的二次封装
+//对axios的二次封装
 import axios from "axios";
 
 const requests = axios.create({
@@ -9,27 +9,28 @@ const requests = axios.create({
 // 请求拦截器
 requests.interceptors.request.use(
   (config) => {
-    if (localStorage.getItem("token")) {
-      config.headers = {
-        Authorization: localStorage.getItem("token"), // 携带权限参数
-      };
+    const token = localStorage.getItem("token");
+    if (token) {
+      config.headers.Authorization = token; // 只设置Authorization字段，避免覆盖整个headers对象
     }
     return config;
   },
   (error) => {
-    Promise.reject(error);
+    return Promise.reject(error);
   }
 );
 
 // 响应拦截器
 requests.interceptors.response.use(
-  (res) => {
-    return res.data;
+  (response) => {
+    // 这里返回后端的完整data数据，方便调用处根据业务code判断
+    return response.data;
   },
   (error) => {
-    return Promise.reject(new Error("faile"));
+    // 可能是网络错误、超时等
+    console.error("请求出错:", error.response || error.message || error);
+    return Promise.reject(error);
   }
 );
 
-// 对外暴露
 export default requests;

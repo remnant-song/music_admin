@@ -15,7 +15,7 @@
         <img src="@/assets/logo.png" alt="" />
         <span>悦享音乐</span>
       </el-menu-item>
-      <fragment v-for="(item, index) in navData" :key="item.path">
+      <fragment v-for="(item) in navData" :key="item.path">
         <!-- 一级菜单（没有任何子级菜单）-->
         <el-menu-item :index="item.path" v-if="!item.children">
           <i :class="item.icon"></i>
@@ -25,12 +25,12 @@
         </el-menu-item>
         <!-- 一级菜单（有子级菜单）-->
         <el-submenu :index="item.path" v-else>
-          <template slot="title">
+          <template #title>
             <i :class="item.icon"></i>
             <span>{{ item.title }}</span>
           </template>
           <!-- 遍历二级菜单容器 -->
-          <fragment v-for="(i, index) in item.children" :key="i.path">
+          <fragment v-for="(i) in item.children" :key="i.path">
             <el-menu-item
               :index="i.path"
               v-if="i.show == 'admin' && userInfo.role == 0"

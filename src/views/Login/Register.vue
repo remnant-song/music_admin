@@ -109,6 +109,15 @@ export default {
       this.$refs.registerFormRef.resetFields();
     },
   },
+  mounted() {
+    // console.log("this.$store:", this.$store);
+    // console.log("this.$router:", this.$router);
+     if (!this.$store) {
+    console.error("❌ Register.vue 没有获取到 $store，请确认是否通过 router 加载页面");
+  } else {
+    console.log("✅ Register.vue 成功获取到 $store");
+  }
+  },
 };
 </script>
 <style lang="less" scoped>

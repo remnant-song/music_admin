@@ -1,5 +1,7 @@
 
 import { Message } from "element-ui";
+import { toRegister,toLogin } from "@/api/app";  // 根据你的文件路径修改
+
 
 const state = {
     logList: [], // 日志信息
