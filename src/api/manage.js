@@ -97,3 +97,27 @@ export function editMusic({
     },
   });
 }
+// 添加歌曲
+export function addMusic({
+  musicName,
+  musicUrl,
+  activation,
+  imageUrl,
+  lyric,
+  timelength,
+  tagList,
+}) {
+  return request({
+    url: "/singer/addMusic",
+    method: "post",
+    data: {
+      musicName,
+      musicUrl,
+      activation,
+      imageUrl,
+      lyric,
+      timelength,
+      tagList,
+    },
+  });
+}

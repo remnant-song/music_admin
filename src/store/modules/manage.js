@@ -1,5 +1,6 @@
 import { Message } from "element-ui";
-import {getMusicManageData,getUserManageData,freezeUser,unfreezeUser,deleteMusic,getSingerMusicManageData,editMusic} from "../../api/manage"
+import {getMusicManageData,getUserManageData,freezeUser,unfreezeUser,
+  deleteMusic,getSingerMusicManageData,editMusic,addMusic} from "../../api/manage"
 
 const state = {
     adminMusicManageData: [], // 歌曲管理表格数据（管理员登录）
@@ -87,6 +88,34 @@ const actions = {
   ) {
     editMusic(
       musicId,
+      musicName,
+      musicFile,
+      isLock,
+      bgImg,
+      lyricFile,
+      timeLength,
+      tagList
+    ).then((res) => {
+      if (res.code == "20") {
+        Message({
+          type: "success",
+          message: res.message,
+        });
+      }
+    });
+  },
+    // 添加歌曲
+  addMusic(
+    { _ },
+    musicName,
+    musicFile,
+    isLock,
+    bgImg,
+    lyricFile,
+    timeLength,
+    tagList
+  ) {
+    addMusic(
       musicName,
       musicFile,
       isLock,

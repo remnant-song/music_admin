@@ -10,5 +10,6 @@ const getters = {
       adminMusicManageTotal: (state) => state.manage.adminMusicManageTotal,
       singerMusicManageData: (state) => state.manage.singerMusicManageData || [],
       singerMusicManageTotal: (state) => state.manage.singerMusicManageTotal,
+      allMessage: (state) => state.message.allMessage || [],
 };
 export default getters;

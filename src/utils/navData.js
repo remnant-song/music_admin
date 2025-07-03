@@ -31,4 +31,38 @@ export default [
         icon: "el-icon-headset",
         show: "all",
       },
+  {
+        path: "/publicMusic",
+        name: "publicMusic",
+        component: () => import("@/views/Manage/components/publicMusic.vue"),
+        title: "发布歌曲",
+        icon: "el-icon-mic",
+        show: "singer",
+      },
+
+       {
+    path: "/message",
+    name: "message",
+    component: () => import("@/views/Message/index.vue"),
+    title: "消息中心",
+    icon: "el-icon-s-order",
+    children: [
+      {
+        path: "/publicInfo",
+        name: "publicInfo",
+        component: () => import("@/views/Message/components/publicInfo.vue"),
+        title: "发布消息",
+        icon: "el-icon-s-promotion",
+        show: "admin",
+      },
+      {
+        path: "/messageNotice",
+        name: "messageNotice",
+        component: () => import("@/views/Message/components/messageNotice.vue"),
+        title: "消息通知",
+        icon: "el-icon-message-solid",
+        show: "all",
+      },
+    ],
+  },
 ];
