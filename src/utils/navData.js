@@ -40,7 +40,7 @@ export default [
         show: "singer",
       },
 
-       {
+  {
     path: "/message",
     name: "message",
     component: () => import("@/views/Message/index.vue"),
@@ -65,4 +65,32 @@ export default [
       },
     ],
   },
+
+   {
+    path: "/setting",
+    name: "setting",
+    component: () => import("@/views/Setting/index.vue"),
+    title: "基本设置",
+    icon: "el-icon-s-tools",
+    children: [
+      {
+        path: "/personalSetting",
+        name: "personalSetting",
+        component: () =>
+          import("@/views/Setting/components/personalSetting.vue"),
+        title: "个人设置",
+        icon: "el-icon-s-shop",
+        show: "all",
+      },
+      {
+        path: "/safeSetting",
+        name: "safeSetting",
+        component: () => import("@/views/Setting/components/safeSetting.vue"),
+        title: "安全设置",
+        icon: "el-icon-warning",
+        show: "all",
+      },
+    ],
+  },
+  
 ];
