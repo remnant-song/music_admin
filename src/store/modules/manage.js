@@ -3,6 +3,10 @@ import {getMusicManageData,getUserManageData,freezeUser,unfreezeUser,
   deleteMusic,getSingerMusicManageData,editMusic,addMusic} from "../../api/manage"
 
 const state = {
+
+    userManageData: [],
+    userManageTotal: 0,
+
     adminMusicManageData: [], // 歌曲管理表格数据（管理员登录）
     adminMusicManageTotal: 0,
     singerMusicManageData: [], // 歌曲管理表格数据（歌手登录）
@@ -24,9 +28,37 @@ const mutations = {
     state.singerMusicManageTotal = payload;
   },
 
+  SET_USER_MANAGE_DATA(state, payload) {
+  state.userManageData = payload;
+},
+SET_USER_MANAGE_TOTAL(state, payload) {
+  state.userManageTotal = payload;
+},
+
    
 };
 const actions = {
+
+  // 用户管理数据（管理员）
+getUserManageData({ commit }, { pn, size, keyword }) {
+  getUserManageData(pn, size, keyword)
+    .then((res) => {
+      if (res && res.success && res.data && res.data.page) {
+        commit("SET_USER_MANAGE_DATA", res.data.page.records);
+        commit("SET_USER_MANAGE_TOTAL", res.data.page.total);
+      } else {
+        console.warn("用户管理数据获取失败:", res.message || "未知错误");
+        commit("SET_USER_MANAGE_DATA", []);
+        commit("SET_USER_MANAGE_TOTAL", 0);
+      }
+    })
+    .catch((err) => {
+      console.error("用户管理数据请求出错:", err);
+      commit("SET_USER_MANAGE_DATA", []);
+      commit("SET_USER_MANAGE_TOTAL", 0);
+    });
+},
+
       // 获取歌曲管理表格数据（管理员登录）
   getMusicManageData({ commit }, { pn, size, keyword }) {
     getMusicManageData(pn, size, keyword).then((res) => {
@@ -34,6 +66,25 @@ const actions = {
       commit("SET_MTOTAL", res.data.page.total);
     });
   },
+
+//   getMusicManageData({ commit }, { pn, size, keyword }) {
+//   getMusicManageData(pn, size, keyword).then((res) => {
+//     console.log("接口返回数据", res);
+//     if (res && res.data && res.data.page) {
+//       commit("SET_MUSIC_MANAGE_DATA", res.data.page.records);
+//       commit("SET_MTOTAL", res.data.page.total);
+//     } else {
+//       console.warn("接口返回的数据结构不符合预期");
+//       commit("SET_MUSIC_MANAGE_DATA", []);
+//       commit("SET_MTOTAL", 0);
+//     }
+//   }).catch(err => {
+//     console.error("请求失败", err);
+//     commit("SET_MUSIC_MANAGE_DATA", []);
+//     commit("SET_MTOTAL", 0);
+//   });
+// },
+
   // 冻结歌曲
   freezeMusic({ _ }, id) {
     freezeMusic(id).then((res) => {

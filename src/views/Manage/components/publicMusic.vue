@@ -148,9 +148,9 @@ export default {
         },
       ],
       timeLength: "", // 歌曲时长
-      actionImgUrl: process.env.VUE_APP_BASE_URL + "/upload/upImage", // 上传图片的目的地址
-      actionMusicUrl: process.env.VUE_APP_BASE_URL + "/upload/upMusic", // 上传音频的目的地址
-      actionLrcUrl: process.env.VUE_APP_BASE_URL + "/upload/upLyric", // 上传歌词的目的地址
+      actionImgUrl: "/upload/upImage", // 上传图片的目的地址
+      actionMusicUrl:"/upload/upMusic", // 上传音频的目的地址
+      actionLrcUrl:"/upload/upLyric", // 上传歌词的目的地址
       // 校验规则
       rules: {
         musicName: [
