@@ -161,7 +161,7 @@ export default {
           },
           {
             min: 1,
-            max: 15,
+            max: 30,
             message: "歌曲名长度在 1 到 15 个字符",
             trigger: "blur",
           },
@@ -282,26 +282,65 @@ export default {
     },
     // 提交
     onSubmit() {
-      this.$refs.formDataRef.validate((valid) => {
-        if (valid) {
-          this.$store.dispatch("manage/addMusic", {
-            musicName: this.formData.musicName,
-            musicUrl: this.formData.musicFile,
-            activation: this.formData.isLock,
-            imageUrl: this.formData.bgImg,
-            lyric: this.formData.lyricFile,
-            timelength: this.timeLength,
-            tagList: this.dynamicTags,
-          });
-        } else {
+  this.$refs.formDataRef.validate((valid) => {
+    if (valid) {
+      this.$store
+        .dispatch("manage/addMusic", {
+          musicName: this.formData.musicName,
+          musicUrl: this.formData.musicFile,
+          activation: this.formData.isLock,
+          imageUrl: this.formData.bgImg,
+          lyric: this.formData.lyricFile,
+          timelength: this.timeLength,
+          tagList: this.dynamicTags,
+        })
+        .then(() => {
+          // this.$notify({
+          //   title: "成功",
+          //   message: "歌曲发布成功",
+          //   type: "success",
+          // });
+          this.resetForm(); // ✅ 清空数据
+          // 可选：跳转页面
+          // this.$router.push("/songManage");
+        })
+        .catch(() => {
           this.$notify.error({
-            title: " 错误",
-            message: " 请按要求输入 ",
+            title: "错误",
+            message: "发布失败，请重试",
           });
-          return false;
-        }
+        });
+    } else {
+      this.$notify.error({
+        title: "错误",
+        message: "请按要求填写表单",
       });
-    },
+      return false;
+    }
+  });
+},
+
+    // onSubmit() {
+    //   this.$refs.formDataRef.validate((valid) => {
+    //     if (valid) {
+    //       this.$store.dispatch("manage/addMusic", {
+    //         musicName: this.formData.musicName,
+    //         musicUrl: this.formData.musicFile,
+    //         activation: this.formData.isLock,
+    //         imageUrl: this.formData.bgImg,
+    //         lyric: this.formData.lyricFile,
+    //         timelength: this.timeLength,
+    //         tagList: this.dynamicTags,
+    //       });
+    //     } else {
+    //       this.$notify.error({
+    //         title: " 错误",
+    //         message: " 请按要求输入 ",
+    //       });
+    //       return false;
+    //     }
+    //   });
+    // },
     // 重置表单
     resetForm() {
       this.$refs.formDataRef.resetFields();

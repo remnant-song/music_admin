@@ -10,7 +10,11 @@
     </el-breadcrumb>
     <div class="main">
       <el-form ref="loginFormRef" status-icon :model="password">
-        <el-form-item label="原密码：">
+        <el-form-item 
+        label="原密码："
+        prop="oldPassword"
+        :rules="rules.passwordRules"
+        >
           <el-input
             type="password"
             v-model="password.oldPassword"
@@ -60,6 +64,7 @@ export default {
         oldPassword: this.password.oldPassword,
         newPassword: this.password.newPassword,
       });
+      this.$refs.loginFormRef.resetFields();
     },
   },
 };

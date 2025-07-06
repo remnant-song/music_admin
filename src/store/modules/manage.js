@@ -141,7 +141,7 @@ unfreezeUser({ _ }, id) {
 
   // 获取歌曲管理表格数据（歌手登录）
   getSingerMusicManageData({ commit }, { pn, size, keyword }) {
-    getSingerMusicManageData(pn, size, keyword).then((res) => {
+    return getSingerMusicManageData(pn, size, keyword).then((res) => {
       commit("SET_SINGER_MUSIC_MANAGE_DATA", res.data.page.records);
       commit("SET_SINGER_MTOTAL", res.data.page.total);
     });

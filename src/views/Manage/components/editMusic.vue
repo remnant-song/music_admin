@@ -170,9 +170,9 @@ export default {
         },
       ],
       timeLength: "", // 歌曲时长
-      actionImgUrl: process.env.VUE_APP_BASE_URL + "/upload/upImage", // 上传图片的目的地址
-      actionMusicUrl: process.env.VUE_APP_BASE_URL + "/upload/upMusic", // 上传音频的目的地址
-      actionLrcUrl: process.env.VUE_APP_BASE_URL + "/upload/upLyric", // 上传歌词的目的地址
+      actionImgUrl: "/upload/upImage", // 上传图片的目的地址
+      actionMusicUrl: "/upload/upMusic", // 上传音频的目的地址
+      actionLrcUrl:  "/upload/upLyric", // 上传歌词的目的地址
       // 校验规则
       rules: {
         musicName: [
@@ -246,7 +246,7 @@ export default {
     // 修改上传的文件（覆盖上一个文件，注意不能有limit限制）
     changeUpload(file, fileList) {
       if (fileList.length > 1) {
-        fileList.splice(0, 1);
+        fileList.splice(0, 1);  
       }
     },
     // 上传文件限制--只能上传mp3格式的文件
@@ -345,6 +345,8 @@ export default {
                 pn: this.currentPage,
                 size: this.pagesize,
                 keyword: this.keyword,
+              }).then(()=>{
+                this.$message.success("歌曲列表已刷新");
               });
             });
         } else {

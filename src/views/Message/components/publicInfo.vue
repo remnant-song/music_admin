@@ -133,6 +133,12 @@ export default {
               message: this.formData.content,
               togroup: this.formData.group,
               towhose: this.formData.senderId,
+            }).then(()=>{
+               // 重置表单
+              this.$refs.formDataRef.resetFields();
+              this.isMass = false;
+              //刷新页面，只刷新本组件
+              this.$router.go(0);
             });
           } else {
             Message({

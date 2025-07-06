@@ -33,10 +33,15 @@
         <el-table-column prop="listenNumb" label="播放次数"> </el-table-column>
         <el-table-column prop="imageUrl" label="图片">
           <template slot-scope="scope">
+            <!-- 修改歌曲后能立即刷新歌曲表格，为图片加上时间戳参数 ?t=xxx 强制刷新图片 -->
             <el-image
               style="width: 100px; height: 100px"
-              :src="scope.row.imageUrl"
-            ></el-image>
+              :src="scope.row.imageUrl ? scope.row.imageUrl + '?t=' + Date.now() : ''"
+            />
+            <!-- <el-image
+              style="width: 100px; height: 100px"
+              :src="scope.row.imageUrl "
+            ></el-image> -->
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间">
