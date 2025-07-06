@@ -5,6 +5,7 @@ export default [
     component: () => import("@/views/Home"),
     title: "首页",
     icon: "el-icon-s-home",
+    show: "all"
   },
 {
     path: "/manage",
@@ -12,6 +13,7 @@ export default [
     component: () => import("@/views/Manage/index.vue"),
     title: "管理中心",
     icon: "el-icon-s-help",
+    show: "admin",
     children: [
       {
         path: "/userMange",

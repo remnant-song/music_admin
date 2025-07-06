@@ -3,16 +3,25 @@ import VueRouter from "vue-router";
 import Main from "../views/Main.vue";
 import navData from "@/utils/navData";
 
-
 Vue.use(VueRouter);
 
-// 解决 vue-router 在 3.x 中重复点击导航报错的问题
+// 解决导航栏或者底部导航tabBar中的vue-router在3.0版本以上频繁点击菜单报错的问题。
 const originalPush = VueRouter.prototype.push;
 VueRouter.prototype.push = function push(location) {
   return originalPush.call(this, location).catch((err) => err);
 };
 
-// 递归生成子路由
+let menu = [];
+
+navData.forEach((item) => {
+  menu.push({
+    path: item.path,
+    name: item.name,
+    component: item.component,
+    children: item.children ? pushChildren(item.children) : [], //有子路由的调用pushChildren函数配置子路由
+  });
+});
+
 function pushChildren(children) {
   const childroute = [];
   children.forEach((item) => {
@@ -20,28 +29,15 @@ function pushChildren(children) {
       path: item.path,
       name: item.name,
       component: item.component,
-      meta: item.meta || {}, // 保留 meta 信息
     });
   });
   return childroute;
 }
 
-// 从 navData 构建菜单路由
-let menu = [];
-navData.forEach((item) => {
-  menu.push({
-    path: item.path,
-    name: item.name,
-    component: item.component,
-    meta: item.meta || {},
-    children: item.children ? pushChildren(item.children) : [],
-  });
-});
-
-// 路由定义
 const routes = [
   {
     path: "/",
+    // name: "Main", // 当某个路由有子级路由的时候，这时候父级路由需要一个默认的路由，所以父级路由不能定义name属性
     component: Main,
     children: menu,
   },
@@ -57,35 +53,25 @@ const routes = [
     component: () => import("@/views/Login/Register.vue"),
     meta: { title: "注册" },
   },
-  // {
-  //   path: "/403",
-  //   name: "forbidden",
-  //   component: () => import("@/views/Error/403.vue"), // 自行创建一个403页面
-  //   meta: { title: "无权限" },
-  // },
 ];
 
 const router = new VueRouter({
-  // mode: "history", // 根据需要打开
+  // mode: "history",
   routes,
 });
 
-// 路由守卫：登录验证 + 角色权限判断
+// 登录注册路由守卫
 router.beforeEach((to, from, next) => {
-  const userInfoStr = localStorage.getItem("userInfo");
-  const userInfo = userInfoStr ? JSON.parse(userInfoStr) : null;
-  const userRole = userInfo?.role;
-
+  let userInfo = localStorage.getItem("userInfo");
   if (to.path === "/login" || to.path === "/register") {
+    //如果当前进入页面是登录或注册就不执行任何操作，继续进入。
     next();
-  } else if (!userInfo) {
-    next("/login"); // 未登录跳转登录页
   } else {
-    // 需要角色权限的页面
-    if (to.meta?.requireRole && to.meta.requireRole !== userRole) {
-      next("/"); // 没权限跳转 首页 页面
+    //否则判断是否存在登录存储的数据，不存在就进入登录页面
+    if (userInfo === null) {
+      next("/login");
     } else {
-      next(); // 有权限或无需校验，正常进入
+      next();
     }
   }
 });

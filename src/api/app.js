@@ -1,12 +1,12 @@
 import request from "../utils/request";
 
 
-//更新头像
-export function uploadHeadImage(file) {
-  const formData = new FormData();
-  formData.append('file', file);
-  return request.post('/upload/upImage', formData);
-}
+// //更新头像
+// export function uploadHeadImage(file) {
+//   const formData = new FormData();
+//   formData.append('file', file);
+//   return request.post('/upload/upImage', formData);
+// }
 
 // 注册
 export function toRegister(email, phone, password, role) {

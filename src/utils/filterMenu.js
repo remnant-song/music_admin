@@ -1,29 +1,20 @@
 // utils/filterMenu.js
+export function filterMenuByRole(menu, role) {
+  return menu
+    .map((item) => {
+      const children = item.children ? filterMenuByRole(item.children, role) : [];
 
-export function filterMenuByRole(navData, role) {
-  const filtered = [];
+      const show = item.show || "all";
+      const visible =
+        show === "all" ||
+        (show === "admin" && role === 0) ||
+        (show === "singer" && role === 1);
 
-  navData.forEach(item => {
-    // 判断是否显示该模块
-    const showAll = item.show === "all" || !item.show;
-    const matchRole = item.show === role;
-    
-    // 如果子路由有权限，也允许显示父路由
-    if (item.children && item.children.length) {
-      const children = item.children.filter(
-        c => c.show === "all" || c.show === role
-      );
-
-      if ((showAll || matchRole || children.length > 0)) {
-        filtered.push({
-          ...item,
-          children,
-        });
+      if (visible || children.length) {
+        return { ...item, children };
       }
-    } else if (showAll || matchRole) {
-      filtered.push({ ...item });
-    }
-  });
 
-  return filtered;
+      return null;
+    })
+    .filter(Boolean);
 }
