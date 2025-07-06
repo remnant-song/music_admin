@@ -1,6 +1,6 @@
 
 import { Message } from "element-ui";
-import { toRegister,toLogin,getLogInfo,getSingerMusic } from "@/api/app";  // 根据文件路径修改
+import { toRegister,toLogin,getLogInfo,getSingerMusic,uploadHeadImage} from "@/api/app";  // 根据文件路径修改
 
 
 const state = {
@@ -8,6 +8,8 @@ const state = {
     monitorData: {}, //  监控数据
 
     singerMusicMessage: [], //获取歌手歌曲数据（展示在歌手登录的首页）
+     headImage: ''
+     
 
 };
 const mutations = {
@@ -23,9 +25,27 @@ const mutations = {
   SET_SINGER_MUSIC_MESSAGE(state, payload) {
     state.singerMusicMessage = payload;
   },
+   SET_HEAD_IMAGE(state, image) { 
+    state.headImage = image;
+  }
 
 };
 const actions = {
+
+async uploadHeadImage({ commit }, file) {
+      try {
+        const res = await uploadHeadImage(file);
+        if (res.code === '20') {
+          commit('SET_HEAD_IMAGE', res.data.url); // 假设返回的是图片地址
+          Message.success("头像上传成功");
+        } else {
+          Message.error(res.message || "上传失败");
+        }
+      } catch (e) {
+        console.error(e);
+        Message.error("上传失败");
+      }
+    },
 
       // 注册
   register({ _ }, registerForm) {

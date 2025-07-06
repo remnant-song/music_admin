@@ -1,9 +1,17 @@
 import { Message } from "element-ui";
-import {settingUserInfo,gainUserInfo,editPassword} from "../../api/setting"
+import {settingUserInfo,getUserInfo,editPassword,setHeadImage} from "../../api/setting"
 
-const state = {};
-const mutations = {};
+const state = {
+ 
+};
+const mutations = {
+ 
+};
 const actions = {
+
+  async setHeadImage({ }, iconUrl) {
+    await setHeadImage(iconUrl); // setHeadImage 是发送 POST 请求保存头像路径的接口
+  },
 
       // 设置用户信息
   setUserInfo({ commit }, userMessage) {
@@ -28,7 +36,7 @@ const actions = {
   },
 
     // 获取用户信息
-  gainUserInfo({ commit }) {
+  getUserInfo({ commit }) {
     getUserInfo().then((res) => {
       localStorage.removeItem("userInfo");
       localStorage.setItem("userInfo", JSON.stringify(res.data.user));

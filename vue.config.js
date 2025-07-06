@@ -1,49 +1,40 @@
 const { defineConfig } = require('@vue/cli-service')
 
+const targetIP = 'http://192.168.34.208'
+
+// 端口映射配置：路径 => 端口号
+const proxyTable = {
+  '/login': 8001,
+  '/music': 8002,
+  '/admin': 8003,
+  '/singer': 8004,
+  '/setting': 8005,
+  '/msg': 8006,
+  '/upload': 8007,
+  '/songList': 8008,
+  '/mylike': 8009,
+}
+
+// 构造 proxy 对象
+const proxyConfig = {}
+for (const [path, port] of Object.entries(proxyTable)) {
+  proxyConfig[path] = {
+    target: `${targetIP}:${port}`,
+    changeOrigin: true,
+  }
+
+  // 特殊处理 /upload 的 pathRewrite
+  if (path === '/upload') {
+    proxyConfig[path].pathRewrite = { '^/upload': '/upload' }
+  }
+}
+
 module.exports = defineConfig({
   lintOnSave: false,
   transpileDependencies: true,
   devServer: {
-    host: "0.0.0.0",
+    host: '0.0.0.0',
     port: 9092,
-    proxy: {
-      '/login': {
-        target: 'http://192.168.2.11:8001',
-        changeOrigin: true,
-      },
-      '/music': {
-        target: 'http://192.168.2.11:8002',
-        changeOrigin: true,
-      },
-      '/admin': {
-        target: 'http://192.168.2.11:8003',
-        changeOrigin: true,
-      },
-      '/singer': {
-        target: 'http://192.168.2.11:8004',
-        changeOrigin: true,
-      },
-      '/setting': {
-        target: 'http://192.168.2.11:8005',
-        changeOrigin: true,
-      },
-      '/msg': {
-        target: 'http://192.168.2.11:8006',
-        changeOrigin: true,
-      },
-      '/upload': {
-        target: 'http://192.168.2.11:8007',
-        changeOrigin: true,
-        pathRewrite: {'^/upload': '/upload'}
-      },
-      '/songList': {
-        target: 'http://192.168.2.11:8008',
-        changeOrigin: true,
-      },
-      '/mylike': {
-        target: 'http://192.168.2.11:8009',
-        changeOrigin: true,
-      },
-    },
+    proxy: proxyConfig,
   },
 })

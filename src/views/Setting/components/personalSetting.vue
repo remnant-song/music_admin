@@ -14,6 +14,7 @@
           <el-upload
             class="uploadImage"
             :action="actionImgUrl"
+            name="file"      
             :show-file-list="false"
             :on-success="handleUploadSuccess"
             :on-error="handleUploadError"
@@ -79,7 +80,7 @@ export default {
         about: "",
       },
       rules, // 封装好的表单验证
-      actionImgUrl: process.env.VUE_APP_BASE_URL + "/upload/upImage", // 上传图片的目的地址
+      actionImgUrl:  "/upload/upImage", // 上传图片的目的地址
     };
   },
   mounted() {
@@ -97,10 +98,10 @@ export default {
   methods: {
     //选择完图片后自动上传，并拿到服务器返回的图片url地址
     handleUploadSuccess(res) {
-      this.$store.dispatch("app/setHeadImage", res.data.url);
+      this.$store.dispatch("setting/setHeadImage", res.data.url);
       // 增加延时，先执行异步上传，再刷新页面
       setTimeout(() => {
-        this.$store.dispatch("setting/gainUserInfo");
+        this.$store.dispatch("setting/getUserInfo");
       }, 300);
       setTimeout(() => {
         this.reload();
@@ -137,7 +138,7 @@ export default {
         if (valid) {
           this.$store.dispatch("setting/setUserInfo", this.userMessage);
           setTimeout(() => {
-            this.$store.dispatch("setting/gainUserInfo");
+            this.$store.dispatch("setting/getUserInfo");
           }, 500);
           setTimeout(() => {
             this.reload();

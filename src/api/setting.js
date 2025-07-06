@@ -1,5 +1,14 @@
 import request from "../utils/request";
 
+//更新头像
+export function setHeadImage(iconUrl) {
+  return request({
+    url: "/setting/setIcon",
+    method: "POST",
+    params: { iconUrl }, // 如果后端是 @RequestParam("iconUrl")
+  });
+}
+
 // 获取用户信息
 export function getUserInfo() {
   return request({
@@ -7,6 +16,7 @@ export function getUserInfo() {
     method: "get",
   });
 }
+
 
 // 设置用户信息
 export function settingUserInfo(username, email, phone, about) {

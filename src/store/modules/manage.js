@@ -1,6 +1,6 @@
 import { Message } from "element-ui";
 import {getMusicManageData,getUserManageData,freezeUser,unfreezeUser,
-  deleteMusic,getSingerMusicManageData,editMusic,addMusic} from "../../api/manage"
+  deleteMusic,getSingerMusicManageData,editMusic,addMusic,freezeMusic,unfreezeMusic} from "../../api/manage"
 
 const state = {
 
@@ -107,6 +107,38 @@ getUserManageData({ commit }, { pn, size, keyword }) {
       }
     });
   },
+  // 冻结用户
+freezeUser({ _ }, id) {
+  return freezeUser(id)
+    .then((res) => {
+      if (res.code === "20") {
+        Message.success(res.message);
+      } else {
+        Message.warning(res.message || "冻结失败");
+      }
+    })
+    .catch((err) => {
+      console.error("冻结用户出错:", err);
+      Message.error("请求失败，服务器异常");
+    });
+},
+
+// 解冻用户
+unfreezeUser({ _ }, id) {
+  return unfreezeUser(id)
+    .then((res) => {
+      if (res.code === "20") {
+        Message.success(res.message);
+      } else {
+        Message.warning(res.message || "解冻失败");
+      }
+    })
+    .catch((err) => {
+      console.error("解冻用户出错:", err);
+      Message.error("请求失败，服务器异常");
+    });
+},
+
   // 获取歌曲管理表格数据（歌手登录）
   getSingerMusicManageData({ commit }, { pn, size, keyword }) {
     getSingerMusicManageData(pn, size, keyword).then((res) => {

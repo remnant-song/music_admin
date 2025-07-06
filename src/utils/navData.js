@@ -17,6 +17,7 @@ export default [
         path: "/userMange",
         name: "userMange",
         component: () => import("@/views/Manage/components/userManage.vue"),
+        meta:{ requireRole : "admin" },
         title: "用户管理",
         icon: "el-icon-user-solid",
         show: "admin",
