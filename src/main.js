@@ -3,7 +3,13 @@ import App from './App.vue'
 import router from './router'
 import store from './store'
 import "./assets/reset.css";
-import * as echarts from "echarts";
+import axios from 'axios'
+// 全局挂载
+Vue.prototype.$axios = axios
+
+import VueCropper from 'vue-cropper'
+Vue.use(VueCropper)
+
 
 import Element from "element-ui";
 import "element-ui/lib/theme-chalk/index.css";

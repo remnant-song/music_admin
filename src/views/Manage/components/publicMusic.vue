@@ -1,4 +1,3 @@
-<!-- 歌曲发布 -->
 <template>
   <div>
     <el-breadcrumb separator="/" class="header">
@@ -8,53 +7,56 @@
       </el-breadcrumb-item>
       <el-breadcrumb-item>发布歌曲</el-breadcrumb-item>
     </el-breadcrumb>
+
     <div class="main">
-      <el-form
-        ref="formDataRef"
-        :model="formData"
-        label-width="110px"
-        :rules="rules"
-      >
-        <el-form-item
-          label="歌曲名："
-          prop="musicName"
-          :rules="rules.musicName"
-        >
-          <el-input
-            v-model="formData.musicName"
-            placeholder="请输入歌曲名"
-          ></el-input>
+      <el-form ref="formDataRef" :model="formData" label-width="110px" :rules="rules">
+        <el-form-item label="歌曲名：" prop="musicName">
+          <el-input v-model="formData.musicName" placeholder="请输入歌曲名" />
         </el-form-item>
-        <el-form-item label="是否锁定：" prop="isLock" :rules="rules.isLock">
+
+        <el-form-item label="是否锁定：" prop="isLock">
           <el-select v-model="formData.isLock" placeholder="请选择">
-            <el-option
-              v-for="item in lockOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            >
-            </el-option>
+            <el-option v-for="item in lockOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
-        <!-- 上传封面 -->
+
+        <!-- 封面裁剪上传 -->
         <el-form-item label="封面：">
           <el-upload
             class="uploadImage"
-            :action="actionImgUrl"
             :show-file-list="false"
-            :on-success="handleUploadSuccess"
-            :on-error="handleUploadError"
-            :before-upload="beforeImgUpload"
+            :before-upload="beforeRead"
+            accept="image/*"
+            name="file"
           >
-            <el-image
-              :src="formData.bgImg"
-              class="headImage"
-              v-if="formData.bgImg"
-            ></el-image>
+            <el-image :src="formData.bgImg" class="headImage" v-if="formData.bgImg" />
             <i v-else class="el-icon-plus"></i>
           </el-upload>
         </el-form-item>
-        <!-- 上传音频 -->
+
+        <!-- 裁剪弹窗 -->
+        <el-dialog title="裁剪封面" :visible.sync="cropperDialogVisible" width="600px">
+            <!--fixed-box="false" 改为不固定框 -->
+          <vue-cropper
+            ref="cropper"
+            :img="rawImg"
+            :output-size="1"
+            :output-type="'jpeg'"
+            :auto-crop="true"
+            :fixed-box="false"    
+            :auto-crop-width="200"
+            :auto-crop-height="200"
+            :can-move-box="true"
+            :center-box="true"
+            style="height: 400px"
+          />
+          <span slot="footer" class="dialog-footer">
+            <el-button @click="cropperDialogVisible = false">取消</el-button>
+            <el-button type="primary" @click="cropImage">裁剪并上传</el-button>
+          </span>
+        </el-dialog>
+
+        <!-- 音频文件 -->
         <el-form-item label="音频文件：">
           <el-upload
             v-model="formData.musicFile"
@@ -63,13 +65,14 @@
             :show-file-list="true"
             :on-success="handleMusicFileSuccess"
             :on-error="handleUploadError"
-            :beforeUpload="beforeAvatarUpload"
+            :before-upload="beforeAvatarUpload"
             :on-change="changeUpload"
           >
             <i class="el-icon-upload uploadIcon"> 上传音频</i>
           </el-upload>
         </el-form-item>
-        <!-- 上传歌词文件 -->
+
+        <!-- 歌词文件 -->
         <el-form-item label="歌词文件：">
           <el-upload
             v-model="formData.lyricFile"
@@ -78,18 +81,19 @@
             :show-file-list="true"
             :on-success="handleUploadLyricSuccess"
             :on-error="handleUploadError"
-            :beforeUpload="beforeUploadLyric"
+            :before-upload="beforeUploadLyric"
             :on-change="changeUpload"
           >
             <i class="el-icon-upload uploadIcon"> 上传歌词</i>
           </el-upload>
         </el-form-item>
+
+        <!-- 标签 -->
         <el-form-item label="标签">
           <el-tag
-            :key="tag"
             v-for="tag in dynamicTags"
+            :key="tag"
             closable
-            :disable-transitions="false"
             @close="handleClose(tag)"
           >
             {{ tag }}
@@ -102,19 +106,13 @@
             size="small"
             @keyup.enter.native="handleInputConfirm"
             @blur="handleInputConfirm"
-          >
-          </el-input>
-          <el-button
-            v-else
-            class="button-new-tag"
-            size="small"
-            @click="showInput"
-            >+ New Tag</el-button
-          >
+          />
+          <el-button v-else class="button-new-tag" size="small" @click="showInput">+ New Tag</el-button>
         </el-form-item>
+
         <el-form-item>
-          <el-button type="primary" @click="onSubmit"> 提交 </el-button>
-          <el-button @click="resetForm"> 重置表单</el-button>
+          <el-button type="primary" @click="onSubmit">提交</el-button>
+          <el-button @click="resetForm">重置表单</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -122,236 +120,154 @@
 </template>
 
 <script>
+import { VueCropper } from 'vue-cropper'
+
 export default {
+  components: { VueCropper },
   data() {
     return {
       formData: {
-        musicName: "",
-        musicFile: "",
-        isLock: "",
-        bgImg: "",
-        lyricFile: "",
+        musicName: '',
+        musicFile: '',
+        isLock: '',
+        bgImg: '',
+        lyricFile: ''
       },
       lyricList: [],
       musicList: [],
       dynamicTags: [],
       inputVisible: false,
-      inputValue: "",
+      inputValue: '',
+      timeLength: '',
       lockOptions: [
-        {
-          value: 0,
-          label: "正常",
-        },
-        {
-          value: 1,
-          label: "锁定",
-        },
+        { value: 0, label: '正常' },
+        { value: 1, label: '锁定' }
       ],
-      timeLength: "", // 歌曲时长
-      actionImgUrl: "/upload/upImage", // 上传图片的目的地址
-      actionMusicUrl:"/upload/upMusic", // 上传音频的目的地址
-      actionLrcUrl:"/upload/upLyric", // 上传歌词的目的地址
-      // 校验规则
+      actionImgUrl: '/upload/upImage',
+      actionMusicUrl: '/upload/upMusic',
+      actionLrcUrl: '/upload/upLyric',
+      cropperDialogVisible: false,
+      rawImg: null,
+      originalFile: null,  // 保存原始上传文件，带名字
       rules: {
         musicName: [
-          {
-            required: true,
-            message: "歌曲名不能为空",
-            trigger: "blur",
-          },
-          {
-            min: 1,
-            max: 30,
-            message: "歌曲名长度在 1 到 15 个字符",
-            trigger: "blur",
-          },
+          { required: true, message: '歌曲名不能为空', trigger: 'blur' },
+          { min: 1, max: 30, message: '长度在1到30字符', trigger: 'blur' }
         ],
-        isLock: [
-          {
-            required: true,
-            message: "请选择其中一项",
-            trigger: "blur",
-          },
-        ],
-        musicFile: [
-          {
-            required: true,
-            message: "请上传音频文件",
-            trigger: "blur",
-          },
-        ],
-        lyricFile: [
-          {
-            required: true,
-            message: "请上传歌词文件",
-            trigger: "blur",
-          },
-        ],
-      },
-    };
+        isLock: [{ required: true, message: '请选择状态', trigger: 'change' }]
+      }
+    }
   },
   methods: {
-    // 上传音频文件成功钩子
+    beforeRead(file) {
+      this.originalFile = file  // 保存原始文件
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        this.rawImg = e.target.result
+        this.cropperDialogVisible = true
+      }
+      reader.readAsDataURL(file)
+      return false  // 阻止 el-upload 自动上传，交给裁剪后上传
+    },
+    cropImage() {
+      this.$refs.cropper.getCropBlob((blob) => {
+        // 用原文件名和裁剪得到的 blob 构造一个 File 对象
+        const croppedFile = new File([blob], this.originalFile.name, { type: blob.type })
+
+        const formData = new FormData()
+        formData.append('file', croppedFile)  // 带名字上传
+
+        this.$axios
+          .post(this.actionImgUrl, formData)
+          .then((res) => {
+            this.formData.bgImg = res.data.data.url
+            this.$message.success('封面上传成功')
+            this.cropperDialogVisible = false
+          })
+          .catch(() => {
+            this.$message.error('上传失败')
+          })
+      })
+    },
     handleMusicFileSuccess(res) {
-      this.formData.musicFile = res.data.url;
-      this.timeLength = res.data.timelength;
+      this.formData.musicFile = res.data.url
+      this.timeLength = res.data.timelength
     },
-    // 上传歌词成功钩子
     handleUploadLyricSuccess(res) {
-      this.formData.lyricFile = res.data.url;
+      this.formData.lyricFile = res.data.url
     },
-    // 上传文件限制--只能上传mp3格式的文件
     beforeAvatarUpload(file) {
-      var testmsg = file.name.substring(file.name.lastIndexOf(".") + 1);
-      const extension = testmsg === "mp3";
-      if (!extension) {
-        this.$message({
-          message: "上传文件只能是mp3格式！",
-          type: "error",
-        });
+      const ext = file.name.split('.').pop()
+      if (ext !== 'mp3') {
+        this.$message.error('只能上传mp3文件')
+        return false
       }
-      return extension;
+      return true
     },
-    // 上传文件限制--只能上传lrc格式的文件
     beforeUploadLyric(file) {
-      var testmsg = file.name.substring(file.name.lastIndexOf(".") + 1);
-      const extension = testmsg === "lrc";
-      if (!extension) {
-        this.$message({
-          message: "上传文件只能是lrc格式！",
-          type: "error",
-        });
+      const ext = file.name.split('.').pop()
+      if (ext !== 'lrc') {
+        this.$message.error('只能上传lrc文件')
+        return false
       }
-      return extension;
-    },
-    //选择完图片后自动上传，并拿到服务器返回的图片url地址
-    handleUploadSuccess(res) {
-      this.formData.bgImg = res.data.url;
+      return true
     },
     handleUploadError() {
-      this.$message.error("上传失败，请重试");
+      this.$message.error('上传失败')
     },
-    // 对上传的文件类型及大小进行限制
-    beforeImgUpload(file) {
-      const isJPG =
-        file.type === "image/jpeg" ||
-        file.type === "image/png" ||
-        file.type === "image/jpg" ||
-        file.type === "image/gif";
-      const isLt2M = file.size / 1024 / 1024 < 2;
-      if (!isJPG) {
-        this.$notify.warning({
-          title: "警告",
-          message:
-            "请上传格式为image/png, image/gif, image/jpg, image/jpeg的图片",
-        });
-      }
-      if (!isLt2M) {
-        this.$notify.warning({
-          title: "警告",
-          message: "图片大小必须小于2M",
-        });
-      }
-      return isJPG && isLt2M;
-    },
-    // 关闭tag标签
     handleClose(tag) {
-      this.dynamicTags.splice(this.dynamicTags.indexOf(tag), 1);
+      this.dynamicTags.splice(this.dynamicTags.indexOf(tag), 1)
     },
-    // 添加tag标签
     showInput() {
-      this.inputVisible = true;
-      this.$nextTick((_) => {
-        this.$refs.saveTagInput.$refs.input.focus();
-      });
+      this.inputVisible = true
+      this.$nextTick(() => {
+        this.$refs.saveTagInput.$refs.input.focus()
+      })
     },
-    // 离开tag标签
     handleInputConfirm() {
-      let inputValue = this.inputValue;
-      if (inputValue) {
-        this.dynamicTags.push(inputValue);
+      if (this.inputValue) {
+        this.dynamicTags.push(this.inputValue)
       }
-      this.inputVisible = false;
-      this.inputValue = "";
+      this.inputVisible = false
+      this.inputValue = ''
     },
-    // 修改上传的文件（覆盖上一个文件，注意不能有limit限制）
     changeUpload(file, fileList) {
-      if (fileList.length > 1) {
-        fileList.splice(0, 1);
-      }
+      if (fileList.length > 1) fileList.splice(0, 1)
     },
-    // 提交
     onSubmit() {
-  this.$refs.formDataRef.validate((valid) => {
-    if (valid) {
-      this.$store
-        .dispatch("manage/addMusic", {
-          musicName: this.formData.musicName,
-          musicUrl: this.formData.musicFile,
-          activation: this.formData.isLock,
-          imageUrl: this.formData.bgImg,
-          lyric: this.formData.lyricFile,
-          timelength: this.timeLength,
-          tagList: this.dynamicTags,
-        })
-        .then(() => {
-          // this.$notify({
-          //   title: "成功",
-          //   message: "歌曲发布成功",
-          //   type: "success",
-          // });
-          this.resetForm(); // ✅ 清空数据
-          // 可选：跳转页面
-          // this.$router.push("/songManage");
-        })
-        .catch(() => {
-          this.$notify.error({
-            title: "错误",
-            message: "发布失败，请重试",
-          });
-        });
-    } else {
-      this.$notify.error({
-        title: "错误",
-        message: "请按要求填写表单",
-      });
-      return false;
-    }
-  });
-},
-
-    // onSubmit() {
-    //   this.$refs.formDataRef.validate((valid) => {
-    //     if (valid) {
-    //       this.$store.dispatch("manage/addMusic", {
-    //         musicName: this.formData.musicName,
-    //         musicUrl: this.formData.musicFile,
-    //         activation: this.formData.isLock,
-    //         imageUrl: this.formData.bgImg,
-    //         lyric: this.formData.lyricFile,
-    //         timelength: this.timeLength,
-    //         tagList: this.dynamicTags,
-    //       });
-    //     } else {
-    //       this.$notify.error({
-    //         title: " 错误",
-    //         message: " 请按要求输入 ",
-    //       });
-    //       return false;
-    //     }
-    //   });
-    // },
-    // 重置表单
-    resetForm() {
-      this.$refs.formDataRef.resetFields();
-      this.formData.bgImg = "";
-      this.lyricList = [];
-      this.musicList = [];
-      this.dynamicTags = [];
+      this.$refs.formDataRef.validate((valid) => {
+        if (valid) {
+          this.$store
+            .dispatch('manage/addMusic', {
+              musicName: this.formData.musicName,
+              musicUrl: this.formData.musicFile,
+              activation: this.formData.isLock,
+              imageUrl: this.formData.bgImg,
+              lyric: this.formData.lyricFile,
+              timelength: this.timeLength,
+              tagList: this.dynamicTags
+            })
+            .then(() => {
+              this.$message.success('发布成功')
+              this.resetForm()
+            })
+            .catch(() => {
+              this.$message.error('发布失败')
+            })
+        }
+      })
     },
-  },
-};
+    resetForm() {
+      this.$refs.formDataRef.resetFields()
+      this.formData.bgImg = ''
+      this.lyricList = []
+      this.musicList = []
+      this.dynamicTags = []
+    }
+  }
+}
 </script>
+
 <style lang="less" scoped>
 .header {
   height: 40px;
@@ -369,17 +285,17 @@ export default {
     width: 50%;
   }
 }
-// 上传图片
 .uploadImage {
   width: 100px;
   height: 100px;
   line-height: 100px;
   border: 1px dashed #d9d9d9;
   text-align: center;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+  cursor: pointer;
   .headImage {
     width: 100px;
     height: 100px;
+    object-fit: cover;
   }
 }
 .uploadIcon {
@@ -389,16 +305,11 @@ export default {
   border: 1px dotted #333;
   text-align: center;
 }
-// tags标签
 .el-tag + .el-tag {
   margin-left: 10px;
 }
 .button-new-tag {
   margin-left: 10px;
-  height: 32px;
-  line-height: 30px;
-  padding-top: 0;
-  padding-bottom: 0;
 }
 .input-new-tag {
   width: 90px;
