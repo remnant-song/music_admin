@@ -67,7 +67,7 @@ const actions = {
             type: "error",
             message: res.message,
           });
-          reject();
+          reject(new Error(res.message || "注册失败"));
         }
       });
     });

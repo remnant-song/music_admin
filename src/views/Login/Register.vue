@@ -97,10 +97,26 @@ export default {
     handleRegister(registerFormRef) {
       this.$refs.registerFormRef.validate((valid) => {
         if (valid) {
-          this.$store.dispatch("app/register", this.registerForm);
+          // 开启全局 loading（Element UI）
+          const loadingInstance = this.$loading({
+            lock: true,
+          text: '注册中...',
+          spinner: 'el-icon-loading',
+          background: 'rgba(0, 0, 0, 0.3)'
+          })
+          this.$store.dispatch("app/register", this.registerForm).then(res =>{
+            loadingInstance.close(); // 关闭 loading
+            this.$message.success("注册成功");
+            // this.$router.push("/login");
+
+          }).catch(err =>{
+            loadingInstance.close();
+            return Promise.reject(error);
+          });
         }
       });
     },
+
     // 去登录
     toLogin() {
       this.$router.push({
