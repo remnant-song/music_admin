@@ -63,7 +63,10 @@ export default {
                 path: "/",
               });
             })
-            .catch(() => {});
+            .catch((err) => {
+              console.error("登录失败:", err);
+              this.$message.error(err.message || "登录失败，请重试");
+            });
         } else {
           this.$notify.error({
             title: " 错误",

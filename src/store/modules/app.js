@@ -73,35 +73,38 @@ const actions = {
     });
   },
 
-   login({ _ }, loginInfo) {
-    return new Promise((resolve, reject) => {
-      toLogin(loginInfo).then((res) => {
-        if (res.code == "20" && res.data.user.role != 2) {
-          Message({
-            type: "success",
-            message: "登录成功",
-          });
-          localStorage.setItem("userInfo", JSON.stringify(res.data.user));
-          localStorage.setItem("token", res.data.token);
-          resolve();
-        } else if (res.code == "20" && res.data.user.role == 2) {
-          Message({
-            type: "error",
-            message: "权限不足",
-          });
-
-          reject();
-        } else {
-          Message({
-            type: "error",
-            message: res.message,
-          });
-
-          reject();
-        }
-      });
+login({ _ }, loginInfo) {
+  return new Promise((resolve, reject) => {
+    toLogin(loginInfo).then((res) => {
+      if (res.code == "20" && res.data.user.role != 2) {
+        Message({
+          type: "success",
+          message: "登录成功",
+        });
+        localStorage.setItem("userInfo", JSON.stringify(res.data.user));
+        localStorage.setItem("token", res.data.token);
+        resolve();
+      } else if (res.code == "20" && res.data.user.role == 2) {
+        Message({
+          type: "error",
+          message: "权限不足",
+        });
+        reject(new Error("权限不足"));  // ✅ 传入错误信息
+      } else {
+        Message({
+          type: "error",
+          message: res.message || "登录失败",
+        });
+        reject(new Error(res.message || "登录失败"));  // ✅ 传入错误信息
+      }
+    }).catch((err) => {
+      console.error("登录请求异常", err);
+      Message.error(err.message || "请求失败");
+      reject(err);  // ✅ 转发异常
     });
-  },
+  });
+},
+
    // 获取日志信息以及网站数据
   getLogInfo({ commit }, pn, size) {
     getLogInfo(pn, size).then((res) => {
