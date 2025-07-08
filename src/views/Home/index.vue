@@ -17,8 +17,17 @@
         </div>
       </div>
     </div>
-    <!-- 首页展示（管理员登录） -->
+
+    <!-- 管理员登录展示 -->
     <div v-if="userInfo.role == 0">
+      <!-- ✨ AI总结展示 -->
+      <el-card class="monitor">
+        <template #header>
+          <h3>AI 数据总结</h3>
+        </template>
+        <div v-html="renderedSummary || '加载中...'" class="markdown-body"></div>
+      </el-card>
+
       <!-- 数据监控 -->
       <el-card class="monitor">
         <div class="card">
@@ -44,27 +53,22 @@
           </el-row>
         </div>
       </el-card>
+
       <!-- 用户日志 -->
       <el-card class="userLogs">
         <template #header>
-            <h3>用户日志</h3>
+          <h3>用户日志</h3>
         </template>
         <ul>
           <li v-for="(item, index) in logList.records" :key="index">
-            {{ index + 1 + ". " }}
-            {{ item.userName }}
-            <span v-if="item.doSome" style="color: #1890ff">{{
-              item.doSome
-            }}</span>
+            {{ index + 1 + '. ' }}{{ item.userName }}
+            <span v-if="item.doSome" style="color: #1890ff">{{ item.doSome }}</span>
             <span v-if="item.musicName">{{ item.musicName }}</span>
-            <span
-              style="float: right; margin-right: 20px"
-              v-if="item.createDate"
-              >{{ item.createDate.split("T")[0] }}</span
-            >
+            <span style="float: right; margin-right: 20px" v-if="item.createDate">
+              {{ item.createDate.split('T')[0] }}
+            </span>
           </li>
         </ul>
-        <!-- 分页 -->
         <el-pagination
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
@@ -73,180 +77,161 @@
           :page-size="pagesize"
           layout="total, sizes, prev, pager, next, jumper"
           :total="logList.total"
-        >
-        </el-pagination>
+        />
       </el-card>
     </div>
-    <!-- 首页展示（歌手登录） -->
-    <el-card class="listen" v-if="userInfo.role == 1">
-      <div style="height: 300px" ref="echarts"></div>
-    </el-card>
+
+    <!-- 歌手登录展示 -->
+    <div v-else-if="userInfo.role == 1">
+      <el-card class="listen">
+        <div style="height: 300px" ref="echarts"></div>
+      </el-card>
+
+      <!-- ✨ AI总结展示（歌手） -->
+      <el-card class="monitor">
+        <template #header>
+          <h3>AI 数据总结</h3>
+        </template>
+        <div v-html="renderedSummary || '加载中...'" class="markdown-body"></div>
+      </el-card>
+    </div>
   </div>
 </template>
 
 <script>
-import { mapGetters } from "vuex";
-import * as echarts from "echarts";
+import { mapGetters } from 'vuex';
+import * as echarts from 'echarts';
+import axios from 'axios';
+import { marked } from 'marked';
 
 export default {
-  name: "",
   data() {
     return {
-      currentPage: 1, //初始页
-      pagesize: 5, //每页的数据
+      currentPage: 1,
+      pagesize: 5,
+      summaryText: '',
+      renderedSummary: '',
     };
   },
   computed: {
-    ...mapGetters(["logList", "monitorData", "singerMusicMessage"]),
+    ...mapGetters(['logList', 'monitorData', 'singerMusicMessage']),
     getTimeState() {
-      // 获取当前时间
-      let timeNow = new Date();
-      // 获取当前小时
-      let hours = timeNow.getHours();
-      // 设置默认文字
-      let state = ``;
-      // 判断当前时间段
-      if (hours >= 0 && hours <= 10) {
-        state = `早上好!`;
-      } else if (hours > 10 && hours <= 14) {
-        state = `中午好!`;
-      } else if (hours > 14 && hours <= 18) {
-        state = `下午好!`;
-      } else if (hours > 18 && hours <= 24) {
-        state = `晚上好!`;
-      }
-      return state;
+      const hours = new Date().getHours();
+      if (hours <= 10) return '早上好!';
+      if (hours <= 14) return '中午好!';
+      if (hours <= 18) return '下午好!';
+      return '晚上好!';
     },
     userInfo() {
-      return JSON.parse(localStorage.getItem("userInfo"));
+       return JSON.parse(localStorage.getItem("userInfo"));
+
     },
   },
   mounted() {
     if (this.userInfo.role == 0) {
-      this.$store.dispatch("app/getLogInfo", {
+      this.$store.dispatch('app/getLogInfo', {
         pn: this.currentPage,
         size: this.pagesize,
       });
+      this.generateSummary();
     } else if (this.userInfo.role == 1) {
-      this.$store.dispatch("app/getSingerMusic");
+      this.$store.dispatch('app/getSingerMusic');
+      this.generateSummary();
       setTimeout(() => {
-        // 获取echarts图表
-        var option = {
-          title: {
-            text: "热门歌曲",
-          },
+        const E = echarts.init(this.$refs.echarts);
+        E.setOption({
+          title: { text: '热门歌曲' },
           tooltip: {},
-          legend: {
-            data: ["播放量"],
-          },
+          legend: { data: ['播放量'] },
           xAxis: {
             data: this.singerMusicMessage.map((item) => item.musicName),
-            // x轴换行设置
             axisLabel: {
-              show: true,
-              textStyle: {
-                color: "#000000",
-                fontSize: "16",
-              },
-            },
-            // x轴换行设置
-            axisLabel: {
-              color: "#7c8893",
+              color: '#7c8893',
               fontSize: 14,
               interval: 0,
-              formatter: function (params) {
-                var newParamsName = ""; // 最终拼接成的字符串
-                var paramsNameNumber = params.length; // 实际标签的个数
-                var provideNumber = 6; // 每行能显示的字的个数
-                var rowNumber = Math.ceil(paramsNameNumber / provideNumber); // 换行的话，需要显示几行，向上取整
-                /**
-                 * 判断标签的个数是否大于规定的个数， 如果大于，则进行换行处理 如果不大于，即等于或小于，就返回原标签
-                 */
-                // 条件等同于rowNumber>1
-                if (paramsNameNumber > provideNumber) {
-                  /** 循环每一行,p表示行 */
-                  for (var p = 0; p < rowNumber; p++) {
-                    var tempStr = ""; // 表示每一次截取的字符串
-                    var start = p * provideNumber; // 开始截取的位置
-                    var end = start + provideNumber; // 结束截取的位置
-                    // 此处特殊处理最后一行的索引值
-                    if (p == rowNumber - 1) {
-                      // 最后一次不换行
-                      tempStr = params.substring(start, paramsNameNumber);
-                    } else {
-                      // 每一次拼接字符串并换行
-                      tempStr = params.substring(start, end) + "\n";
-                    }
-                    newParamsName += tempStr; // 最终拼成的字符串
-                  }
-                } else {
-                  // 将旧标签的值赋给新标签
-                  newParamsName = params;
+              formatter(params) {
+                const len = 6, lines = Math.ceil(params.length / len);
+                let str = '';
+                for (let i = 0; i < lines; i++) {
+                  str += params.substring(i * len, (i + 1) * len) + (i < lines - 1 ? '\n' : '');
                 }
-                //将最终的字符串返回
-                return newParamsName;
+                return str;
               },
             },
-            axisTick: {
-              alignWithLabel: true,
-            },
+            axisTick: { alignWithLabel: true },
           },
           yAxis: {},
           series: [
             {
-              name: "播放量",
-              type: "bar",
+              name: '播放量',
+              type: 'bar',
               data: this.singerMusicMessage.map((item) => item.listenNumb),
-              //设置柱子的宽度
               barWidth: 50,
-              //配置样式
               itemStyle: {
-                //每个柱子的颜色即为colorList数组里的每一项，如果柱子数目多于colorList的长度，则柱子颜色循环使用该数组
-                color: function (params) {
-                  var colorList = [
-                    "#61a0a8",
-                    "#d48265",
-                    "#91c7ae",
-                    "#749f83",
-                    "#c4ccd3",
-                  ];
-                  return colorList[params.dataIndex];
-                },
-                //鼠标悬停时：
-                emphasis: {
-                  shadowBlur: 10,
-                  shadowOffsetX: 0,
-                  shadowColor: "rgba(0, 0, 0, 0.5)",
+                color(params) {
+                  const colors = ['#61a0a8', '#d48265', '#91c7ae', '#749f83', '#c4ccd3'];
+                  return colors[params.dataIndex % colors.length];
                 },
               },
             },
           ],
-        };
-        const E = echarts.init(this.$refs.echarts);
-        E.setOption(option);
+        });
       }, 1000);
     }
   },
   methods: {
-    // 每页条数发生变化时
     handleSizeChange(size) {
       this.pagesize = size;
-      this.$store.dispatch("app/getLogInfo", {
+      this.$store.dispatch('app/getLogInfo', {
         pn: this.currentPage,
         size: this.pagesize,
       });
     },
-    // 当前页改变时
-    handleCurrentChange(currentPage) {
-      this.currentPage = currentPage;
-      this.$store.dispatch("app/getLogInfo", {
+    handleCurrentChange(page) {
+      this.currentPage = page;
+      this.$store.dispatch('app/getLogInfo', {
         pn: this.currentPage,
         size: this.pagesize,
       });
+    },
+    async generateSummary() {
+      try {
+        const m = this.monitorData;
+        const log = this.logList.records || [];
+        const logs = log.slice(0, 5).map((item, i) =>
+          `${i + 1}. ${item.userName} ${item.doSome || ''} ${item.musicName || ''}`
+        ).join('\n');
+
+        const content = `当前系统共注册用户 ${m.regUser} 人，歌手 ${m.regSinger} 位，歌曲数量 ${m.musicNumb} 首。\n最近部分用户行为如下：\n${logs}`;
+
+        const isAdmin = this.userInfo.role === 0;
+        const basePath = isAdmin ? '/admin' : '/singer';
+
+        const postData = isAdmin
+          ? { text: content }
+          : { keyword: '' };
+
+        const url = isAdmin
+          ? `${basePath}/api/ark-summary`
+          : `${basePath}/api/ark-summary/${this.currentPage}/${this.pagesize}`;
+
+        const res = await axios.post(url, postData, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
+          },
+        });
+
+        this.summaryText = res.data.choices?.[0]?.message?.content || '⚠️ 无返回内容';
+        this.renderedSummary = marked(this.summaryText);
+      } catch (err) {
+        console.error('Ark 总结失败', err);
+        this.renderedSummary = '<p style="color: red;">⚠️ Ark 报表生成失败</p>';
+      }
     },
   },
 };
 </script>
+
 <style lang="less" scoped>
 .bread {
   margin-bottom: 20px;
