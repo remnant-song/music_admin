@@ -1,6 +1,6 @@
 const { defineConfig } = require('@vue/cli-service')
 
-const targetIP = 'http://192.168.2.5'
+const targetIP = 'http://192.168.53.208'
 
 // 端口映射配置：路径 => 端口号
 const proxyTable = {

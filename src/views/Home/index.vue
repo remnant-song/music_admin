@@ -194,6 +194,7 @@ export default {
         size: this.pagesize,
       });
     },
+
     async generateSummary() {
       try {
         const m = this.monitorData;
@@ -216,6 +217,7 @@ export default {
           : `${basePath}/api/ark-summary/${this.currentPage}/${this.pagesize}`;
 
         const res = await axios.post(url, postData, {
+          timeout:60000,//设置超时时间
           headers: {
             Authorization: `Bearer ${localStorage.getItem('token') || ''}`,
           },
@@ -228,6 +230,9 @@ export default {
         this.renderedSummary = '<p style="color: red;">⚠️ Ark 报表生成失败</p>';
       }
     },
+
+
+
   },
 };
 </script>
